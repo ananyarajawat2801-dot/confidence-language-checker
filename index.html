@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confidence-language checker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f7;--panel:#fff;--ink:#17202a;--mute:#5a6673;--line:#d5dbe1;--claim:#f2c14e;--claimbg:#fbeec6;--hedge:#2a9d8f;--hedgebg:#d4eeea;--flag:#c0392b;--btn:#17202a;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--panel:#1b222a;--ink:#e8edf2;--mute:#9aa6b2;--line:#303a45;--claim:#e0b13e;--claimbg:#4a3f1c;--hedge:#4fc3b4;--hedgebg:#1c4440;--flag:#ff7b6b;--btn:#e8edf2;--btnink:#12171c}}
+:root[data-theme="dark"]{--bg:#12171c;--panel:#1b222a;--ink:#e8edf2;--mute:#9aa6b2;--line:#303a45;--claim:#e0b13e;--claimbg:#4a3f1c;--hedge:#4fc3b4;--hedgebg:#1c4440;--flag:#ff7b6b;--btn:#e8edf2;--btnink:#12171c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style",Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px;font-weight:700}
+p.lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:20px}
+textarea{width:100%;min-height:170px;box-sizing:border-box;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:12px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:600 15px system-ui,sans-serif;padding:9px 16px;border-radius:4px;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--hedge);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{border-left:4px solid var(--line);padding:2px 12px}
+.stat b{display:block;font:700 1.7rem/1.2 system-ui,sans-serif}
+.stat span{font:14px system-ui,sans-serif;color:var(--mute)}
+.stat.c{border-color:var(--claim)}.stat.h{border-color:var(--hedge)}.stat.f{border-color:var(--flag)}
+#out{white-space:pre-wrap}
+mark.c{background:var(--claimbg);box-shadow:inset 0 -3px 0 var(--claim);color:inherit;padding:0 1px}
+mark.h{background:var(--hedgebg);box-shadow:inset 0 -3px 0 var(--hedge);color:inherit;padding:0 1px}
+.flag{color:var(--flag);font:700 12px system-ui,sans-serif;white-space:nowrap}
+.key{font:14px system-ui,sans-serif;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.key mark{padding:0 6px}
+.read{font-size:15px;color:var(--mute)}
+.read h2{font-size:1.05rem;color:var(--ink);margin:18px 0 6px}
+.read ul{margin:0 0 0 1.1em;padding:0}
+footer{font:14px system-ui,sans-serif;color:var(--mute);margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Confidence-language checker</h1>
+<p class="lead">Paste a project or programme status update. The checker marks wording that sounds controlled and wording that admits uncertainty, then counts how many confident claims have a number, date or named dependency beside them.</p>
+
+<div class="box">
+<textarea id="in" aria-label="Text to check"></textarea>
+<div class="row">
+<button id="go" type="button">Check text</button>
+<button class="alt" id="s1" type="button">Load sample A (status report)</button>
+<button class="alt" id="s2" type="button">Load sample B (Q&amp;A answer)</button>
+</div>
+</div>
+
+<div class="box" id="res" hidden>
+<div class="stats">
+<div class="stat c"><b id="n1">0</b><span>confident claims</span></div>
+<div class="stat f"><b id="n2">0</b><span>with nothing beside them to support them</span></div>
+<div class="stat h"><b id="n3">0</b><span>uncertainty statements</span></div>
+<div class="stat"><b id="n4">0</b><span>claims per 100 words</span></div>
+</div>
+<div class="key"><span><mark class="c">confident, controlled-sounding</mark></span><span><mark class="h">acknowledges uncertainty</mark></span><span class="flag">NO SUPPORT = no number, date or named dependency in the sentence</span></div>
+<div id="out"></div>
+</div>
+
+<div class="read">
+<h2>What this shows</h2>
+<ul>
+<li>Which sentences present an outcome as under control, and which of those give a reason, figure or date for saying so.</li>
+<li>The balance of confident wording against wording that admits what is not yet known.</li>
+</ul>
+<h2>What it does not show</h2>
+<ul>
+<li>Whether a programme is actually on track. A flagged sentence can be true; an unflagged one can be wrong.</li>
+<li>Anything about intent. It is a keyword and pattern match on a short list of phrases, a simplified demo and not the instrument from my dissertation.</li>
+</ul>
+<p>It runs in your browser. Nothing you paste is sent anywhere. The samples are invented for illustration and are not from a real report.</p>
+</div>
+
+<footer>Built by Ananya Rajawat, MSc Business Analytics and Management Science, University of Southampton. The idea comes from my dissertation on how experienced decision-makers frame uncertainty in corporate disclosures.</footer>
+</main>
+
+<script>
+var CLAIM=[/on track/i,/under control/i,/well[- ]controlled/i,/fully (mitigated|managed|funded|resourced|aligned)/i,/tightly managed/i,/robust/i,/resilient/i,/comprehensive/i,/we (are|remain) confident/i,/we will (ensure|deliver|meet)/i,/will be delivered/i,/no material risk/i,/low[- ]risk/i,/strong governance/i,/risks? (is|are) (being )?(managed|mitigated)/i,/guarantee/i,/fully/i];
+var HEDGE=[/\bmay\b/i,/\bmight\b/i,/\bcould\b/i,/depends? on/i,/dependent on/i,/subject to/i,/uncertain/i,/unknown/i,/cannot (be )?(predict|forecast|know)/i,/outside (of )?our control/i,/not yet/i,/\bunless\b/i,/no precedent/i,/do not (yet )?know/i,/assum(e|ption)/i,/\bif\b/i];
+var EVID=/\d|\b(january|february|march|april|may|june|july|august|september|october|november|december|q[1-4])\b|because|owing to|due to|pending|awaiting|awaited/i;
+var SA="We remain confident that the programme is on track. Risks are fully mitigated and governance is robust. We will ensure delivery against the original timetable. Supplier performance is well controlled. The planning decision is expected in March, and the grid connection offer is still awaited, so the energisation date may move.";
+var SB="Honestly, we do not know yet when the connection offer will land. It depends on the network operator, and we have nothing from them since 14 October. If it slips past January, the commissioning window moves by roughly eight weeks. We are assuming no further design changes, and that is an assumption.";
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function mark(s,list,cls){var spans=[];list.forEach(function(r){var g=new RegExp(r.source,"gi"),m;while((m=g.exec(s))){spans.push([m.index,m.index+m[0].length]);if(m[0].length===0)g.lastIndex++}});
+ spans.sort(function(a,b){return a[0]-b[0]});var merged=[];spans.forEach(function(x){var l=merged[merged.length-1];if(l&&x[0]<l[1]){l[1]=Math.max(l[1],x[1])}else merged.push(x.slice())});return merged}
+function run(){
+ var t=document.getElementById("in").value.trim();if(!t)return;
+ var sents=t.match(/[^.!?\n]+[.!?]*\s*/g)||[t];var html="",c=0,u=0,h=0,w=t.split(/\s+/).length;
+ sents.forEach(function(s){
+  var cs=mark(s,CLAIM,"c"),hs=mark(s,HEDGE,"h");
+  var all=cs.map(function(x){return [x[0],x[1],"c"]}).concat(hs.map(function(x){return [x[0],x[1],"h"]})).sort(function(a,b){return a[0]-b[0]});
+  var out="",pos=0;
+  all.forEach(function(x){if(x[0]<pos)return;out+=esc(s.slice(pos,x[0]))+'<mark class="'+x[2]+'">'+esc(s.slice(x[0],x[1]))+"</mark>";pos=x[1]});
+  out+=esc(s.slice(pos));
+  var hasC=cs.length>0,hasH=hs.length>0;
+  if(hasC)c++;if(hasH)h++;
+  if(hasC&&!EVID.test(s)){u++;out=out.replace(/(\s*)$/,' <span class="flag">NO SUPPORT</span>$1')}
+  html+=out});
+ document.getElementById("out").innerHTML=html;
+ document.getElementById("n1").textContent=c;document.getElementById("n2").textContent=u;document.getElementById("n3").textContent=h;
+ document.getElementById("n4").textContent=(c/w*100).toFixed(1);
+ document.getElementById("res").hidden=false}
+document.getElementById("go").onclick=run;
+document.getElementById("s1").onclick=function(){document.getElementById("in").value=SA;run()};
+document.getElementById("s2").onclick=function(){document.getElementById("in").value=SB;run()};
+</script>
+</body>
+</html>
